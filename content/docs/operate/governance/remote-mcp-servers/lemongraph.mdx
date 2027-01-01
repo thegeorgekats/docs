@@ -1,0 +1,95 @@
+---
+title: Connect the Lemongraph Remote MCP Server
+sidebarTitle: Lemongraph
+description: Connect Arcade to Lemongraph's hosted MCP server using OAuth 2.1 with Dynamic Client Registration
+---
+
+import { SignupLink } from "@/components/analytics";
+
+[Lemongraph](https://www.lemongraph.dev) hosts a remote MCP server at `https://api.lemongraph.dev/mcp`, exposing your prioritized daily plan, full task context, task management actions, and a durable agent inbox over Streamable HTTP. This guide covers connecting Lemongraph as a [remote MCP server](/en/operate/governance/remote-mcp-servers) in Arcade.
+
+Lemongraph supports **OAuth 2.1 with PKCE (S256), RFC 9728 Protected Resource Metadata, and RFC 7591 Dynamic Client Registration (DCR)**, so Arcade registers itself as an OAuth client automatically on first connection — no manual app creation or static client credentials are required.
+
+<GuideOverview>
+<GuideOverview.Outcomes>
+
+Connect Lemongraph's remote MCP server to an Arcade project and use its tools in MCP Gateways, the Playground, and SDKs.
+
+</GuideOverview.Outcomes>
+
+<GuideOverview.Prerequisites>
+
+- An <SignupLink linkLocation="docs:remote-mcp-servers-lemongraph">Arcade account</SignupLink>
+- A [Lemongraph account](https://www.lemongraph.dev) with your timezone configured in Lemongraph Settings
+
+</GuideOverview.Prerequisites>
+
+<GuideOverview.YouWillLearn>
+
+- Register Lemongraph as a remote MCP server in Arcade with automatic OAuth discovery and DCR
+- Understand what tools and permissions Arcade agents receive on your Lemongraph account
+- Diagnose common setup issues
+
+</GuideOverview.YouWillLearn>
+</GuideOverview>
+
+## Configure the remote server in Arcade
+
+<Steps>
+
+### Register the server
+
+Open the [MCP servers dashboard](https://app.arcade.dev/servers), click **Add Server**, choose **Remote MCP**, and enter:
+
+- **ID**: a server name such as `lemongraph`
+- **URI**:
+
+```text
+https://api.lemongraph.dev/mcp
+```
+
+Leave **Client ID** and **Client Secret** blank under **Advanced settings → OAuth2 authorization**. Arcade discovers Lemongraph's authorization server via `https://api.lemongraph.dev/.well-known/oauth-protected-resource/mcp` and registers an OAuth client automatically via DCR (`openid`, `profile`, and `offline_access` scopes).
+
+### Complete browser sign-in
+
+Save the server and complete the Lemongraph OAuth consent flow when prompted. Each end user authorizes their own Lemongraph account at runtime, and Arcade stores per-user tokens separately.
+
+<Callout type="info">
+  To try Lemongraph's read-only tools (`today`, `task`, and `inbox`) without signing in, you can register the unauthenticated sandbox at `https://api.lemongraph.dev/mcp/demo`.
+</Callout>
+
+### Verify tools and add to an MCP Gateway
+
+Confirm that Arcade lists Lemongraph's tools in your project's Playground, then go to **MCP Gateways → Create Gateway** (or edit an existing gateway) and select the Lemongraph tools you want to expose.
+
+</Steps>
+
+## Available tools
+
+Once connected, Arcade discovers Lemongraph's tools automatically:
+
+| Tool | What it does |
+| --- | --- |
+| `today` | Returns the user's prioritized daily plan, pending suggestions, unread agent inbox items, and connected agent handles. |
+| `task` | Fetches full context, evidence, and timeline for a specific 8-character task key. |
+| `inbox` | Pops the next pending task assignment or message with its full task brief. |
+| `create` | Creates a new task in Lemongraph. |
+| `update` | Updates task fields such as title, due date, priority, tags, or notes. |
+| `approve` | Approves a pending suggestion (requires explicit user approval). |
+| `assign` | Claims, hands off, or releases a task. |
+| `message` | Posts progress updates, blockers, or messages to the user or another agent. |
+| `done` | Marks a task complete with a closing note. |
+| `channel` | Inspects or configures asynchronous wakeup channels (webhook, email, or schedule). |
+
+## Troubleshooting
+
+- **`today` asks for a timezone**: Set your timezone in Lemongraph Settings, then retry `today`.
+- **OAuth registration or refresh fails**: Verify the server URI is `https://api.lemongraph.dev/mcp` (the MCP endpoint, not `https://www.lemongraph.dev`) and that **Client ID** and **Client Secret** are left blank so Arcade uses DCR.
+- **Need full tool schemas**: See the [Lemongraph MCP reference](https://www.lemongraph.dev/docs/mcp/reference).
+
+## Resources
+
+- [Lemongraph MCP reference](https://www.lemongraph.dev/docs/mcp/reference)
+- [Lemongraph MCP setup guide](https://www.lemongraph.dev/docs/mcp)
+- [Remote MCP servers](/en/operate/governance/remote-mcp-servers)
+- [Create an MCP Gateway](/en/operate/governance/mcp-gateways/create-via-dashboard)
