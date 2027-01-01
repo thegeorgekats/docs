@@ -75,11 +75,16 @@ Once connected, Arcade discovers Lemongraph's tools automatically:
 | `inbox` | Pops the next pending task assignment or message with its full task brief. |
 | `create` | Creates a new task in Lemongraph. |
 | `update` | Updates task fields such as title, due date, priority, tags, or notes. |
-| `approve` | Approves a pending suggestion (requires explicit user approval). |
+| `approve` | Approves a pending suggestion (can trigger external actions such as sending email; requires explicit user approval). |
 | `assign` | Claims, hands off, or releases a task. |
 | `message` | Posts progress updates, blockers, or messages to the user or another agent. |
 | `done` | Marks a task complete with a closing note. |
 | `channel` | Inspects or configures asynchronous wakeup channels (webhook, email, or schedule). |
+| `connect` | Pairs a guided Lemongraph Add Agent setup session (leave unselected in MCP Gateways). |
+
+<Callout type="info">
+  **Curate sensitive tools per gateway.** Leave `connect` unselected unless you are running Lemongraph's guided pairing flow, and restrict `approve` (which can trigger external actions such as sending email) and `channel` (which changes the user's wakeup configuration) to gateways where those permissions are intended.
+</Callout>
 
 ## Troubleshooting
 
